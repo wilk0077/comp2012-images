@@ -11,26 +11,24 @@
 </head>
 <body>
 
-  <header class="lab-header">
-    <!-- <div class="header-brand">
-      <span class="badge-tag">UX RESCUE LAB // WEEK 2</span>
-      <h1>Field Intelligence: Evidence Deck</h1>
-    </div>
-    <div class="deck-controls">
-      <button id="btn-shuffle" class="btn btn-secondary" type="button">Shuffle Remaining</button>
-      <button id="btn-reset" class="btn btn-outline" type="button">Reset Deck</button>
-    </div> -->
-  </header>
-
   <main class="desk-workspace">
+    <h1 class="sr-only">Evidence Card Deck</h1>
 
     <!-- Unified Face-Up Card Deck -->
     <section class="deck-viewport" aria-label="Evidence Card Deck">
       <div class="deck-meta-bar">
-        <span class="deck-counter">
-          Card <strong id="current-index">1</strong> of <strong id="total-count">12</strong>
-        </span>
-        <span id="unseen-status" class="deck-unseen-status">11 unseen cards below</span>
+        <div class="deck-status-group">
+          <span class="deck-counter">
+            Card <strong id="current-index">1</strong> of <strong id="total-count">12</strong>
+          </span>
+          <span class="meta-divider" aria-hidden="true">&middot;</span>
+          <span id="unseen-status" class="deck-unseen-status">11 unseen cards below</span>
+        </div>
+
+        <div class="deck-utility-controls">
+          <button id="btn-shuffle" class="btn btn-utility" type="button">Shuffle Remaining</button>
+          <button id="btn-reset" class="btn btn-utility" type="button">Reset</button>
+        </div>
       </div>
 
       <div class="deck-stack-wrapper" id="deck-stack-wrapper">

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   UX RESCUE LAB — UNIFIED FACE-UP EVIDENCE CARD DECK
+   UX RESCUE LAB — CARD-FOCUSED FACE-UP EVIDENCE DECK
    Flinders Brand Tokens + Tactile Index Card Craft
    ========================================================================== */
 
@@ -42,37 +42,66 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Header Bar */
-.lab-header {
-  background-color: var(--flinders-navy);
-  color: #ffffff;
-  padding: 1rem 1.75rem;
+/* Visually hidden heading for WCAG 2.2 document structure */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Main Centered Desk Workspace */
+.desk-workspace {
+  max-width: 860px;
+  width: 100%;
+  margin: 1.25rem auto 2rem;
+  padding: 0 1.25rem;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 1.75rem;
+  flex: 1;
+}
+
+/* Deck Meta & Utility Strip */
+.deck-meta-bar {
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  border-bottom: 4px solid var(--flinders-gold);
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.badge-tag {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--flinders-gold);
-  margin-bottom: 0.2rem;
-}
-
-.lab-header h1 {
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.deck-controls {
+.deck-status-group {
   display: flex;
-  gap: 0.6rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.deck-counter {
+  color: var(--flinders-navy);
+}
+
+.meta-divider {
+  color: rgba(35, 45, 75, 0.35);
+}
+
+.deck-unseen-status {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.deck-utility-controls {
+  display: flex;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
@@ -105,10 +134,6 @@ body {
   outline-offset: 2px;
 }
 
-.lab-header .btn:focus-visible {
-  outline-color: var(--flinders-gold);
-}
-
 .btn:disabled {
   opacity: 0.42;
   cursor: not-allowed;
@@ -125,15 +150,12 @@ body {
   border-color: rgba(35, 45, 75, 0.25);
 }
 
-.btn-secondary {
-  background-color: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-}
-
-.btn-outline {
+.btn-utility {
+  padding: 0.45rem 1rem;
+  font-size: 0.82rem;
   background-color: transparent;
-  border-color: rgba(255, 255, 255, 0.5);
-  color: #ffffff;
+  color: var(--flinders-navy);
+  border: 1px solid rgba(35, 45, 75, 0.28);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -146,46 +168,10 @@ body {
     background-color: #faf7f0;
   }
 
-  .btn-secondary:hover:not(:disabled) {
-    background-color: rgba(255, 255, 255, 0.24);
+  .btn-utility:hover:not(:disabled) {
+    background-color: rgba(35, 45, 75, 0.06);
+    border-color: var(--flinders-navy);
   }
-
-  .btn-outline:hover:not(:disabled) {
-    border-color: #ffffff;
-  }
-}
-
-/* Main Centered Desk Workspace */
-.desk-workspace {
-  max-width: 860px;
-  width: 100%;
-  margin: 2rem auto 2.5rem;
-  padding: 0 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  flex: 1;
-}
-
-/* Deck Meta Bar */
-.deck-meta-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.85rem;
-  font-size: 0.92rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.deck-counter {
-  color: var(--flinders-navy);
-}
-
-.deck-unseen-status {
-  color: var(--ink-muted);
-  font-weight: 500;
 }
 
 /* ==========================================================================
@@ -505,7 +491,7 @@ body {
   font-family: "Courier New", Courier, monospace;
   font-weight: 800;
   font-size: 0.82rem;
-  color: var(--flinders-summer-red);
+  color: var(--flinders-navy);
 }
 
 .history-btn-src {
@@ -557,12 +543,8 @@ body {
 
 /* Responsive Layout (WCAG 2.2 Reflow at 390px) */
 @media (max-width: 600px) {
-  .lab-header {
-    padding: 0.9rem 1rem;
-  }
-
   .desk-workspace {
-    margin: 1.25rem auto 2rem;
+    margin: 0.9rem auto 1.75rem;
     padding: 0 0.9rem;
   }
 
