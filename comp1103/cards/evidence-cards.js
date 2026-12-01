@@ -172,14 +172,19 @@ function renderCard(card, direction) {
       </div>
 
       <footer class="index-card-footer">
-        <div class="audit-prompt">
-          <strong>Audit Question:</strong> ${card.auditPrompt}
-        </div>
         <span class="card-click-cue">${clickCue}</span>
       </footer>
     </article>
   `;
 }
+
+/**
+ * Can be placed back in footer above if want to return audit question
+ * <div class="audit-prompt">
+          <strong>Audit Question:</strong> ${card.auditPrompt}
+        </div>
+        
+ */
 
 /**
  * Update stack thickness, counters, buttons, and reviewed-card history strip.
