@@ -1,5 +1,5 @@
 /**
- * UX RESCUE LAB — REUSABLE EVIDENCE CARD DECK
+ * UX RESCUE LAB — UNIFIED FACE-UP EVIDENCE CARD DECK
  * Swap out the EVIDENCE_CARDS array to reuse this deck for any scenario or week.
  */
 
@@ -102,27 +102,55 @@ const EVIDENCE_CARDS = [
   }
 ];
 
-// Deck State
+// Single-Deck State (Card 1 starts face up immediately)
 let deck = [...EVIDENCE_CARDS];
-let drawnCards = [];
-let activeCardId = null;
+let currentIndex = 0;
+let highestSeenIndex = 0;
 
 // DOM References
-const deckStackEl = document.getElementById("deck-stack");
+const deckWrapperEl = document.getElementById("deck-stack-wrapper");
 const cardStageEl = document.getElementById("card-stage");
-const drawnTrayEl = document.getElementById("drawn-tray");
-const remainingCountEl = document.getElementById("remaining-count");
-const drawnCountEl = document.getElementById("drawn-count");
-const btnDraw = document.getElementById("btn-draw");
+const underlay1El = document.getElementById("underlay-1");
+const underlay2El = document.getElementById("underlay-2");
+const currentIndexEl = document.getElementById("current-index");
+const totalCountEl = document.getElementById("total-count");
+const unseenStatusEl = document.getElementById("unseen-status");
+const seenCountEl = document.getElementById("seen-count");
+const historyTotalEl = document.getElementById("history-total");
+const historyButtonsEl = document.getElementById("history-buttons");
+
+const btnPrev = document.getElementById("btn-prev");
+const btnNext = document.getElementById("btn-next");
 const btnShuffle = document.getElementById("btn-shuffle");
 const btnReset = document.getElementById("btn-reset");
 
 /**
- * Reusable Index Card Renderer
+ * Render the active face-up index card.
+ * direction: "next" | "prev" | "instant"
  */
-function renderIndexCard(card) {
-  return `
-    <article class="index-card" aria-label="Evidence Card ${card.id}">
+function renderCard(card, direction) {
+  const isLast = currentIndex === deck.length - 1;
+  const animClass =
+    direction === "next"
+      ? "anim-next"
+      : direction === "prev"
+        ? "anim-prev"
+        : "";
+
+  const clickCue = isLast
+    ? "End of deck — use navigation below to review"
+    : "Click card to reveal next &rarr;";
+
+  cardStageEl.classList.toggle("is-last-card", isLast);
+  cardStageEl.setAttribute(
+    "aria-label",
+    isLast
+      ? `Evidence Card ${card.id}: ${card.source}. Final card in deck.`
+      : `Evidence Card ${card.id}: ${card.source}. Click or press Enter to reveal the next card.`
+  );
+
+  cardStageEl.innerHTML = `
+    <article class="index-card ${animClass}">
       <header class="index-card-header">
         <div class="card-meta-block">
           <div class="card-source">${card.source}</div>
@@ -147,95 +175,164 @@ function renderIndexCard(card) {
         <div class="audit-prompt">
           <strong>Audit Question:</strong> ${card.auditPrompt}
         </div>
-        <span>Log in <code>00-evidence-register.md</code></span>
+        <span class="card-click-cue">${clickCue}</span>
       </footer>
     </article>
   `;
 }
 
-function updateUI() {
-  remainingCountEl.textContent = deck.length;
-  drawnCountEl.textContent = drawnCards.length;
+/**
+ * Update stack thickness, counters, buttons, and reviewed-card history strip.
+ */
+function updateControls() {
+  const total = deck.length;
+  const cardsBelow = total - 1 - currentIndex;
+  const unseenCount = total - 1 - highestSeenIndex;
+  const seenCount = highestSeenIndex + 1;
 
-  const isEmpty = deck.length === 0;
-  btnDraw.disabled = isEmpty;
-  btnShuffle.disabled = deck.length <= 1;
-  deckStackEl.classList.toggle("is-empty", isEmpty);
+  // Stack depth reflects how many cards sit behind the current card
+  underlay1El.classList.toggle("is-hidden", cardsBelow < 1);
+  underlay2El.classList.toggle("is-hidden", cardsBelow < 2);
 
-  // Render Drawn Case File Tray
-  drawnTrayEl.innerHTML = drawnCards
-    .map(
-      (card) => `
-      <button
-        type="button"
-        class="tray-chip ${card.id === activeCardId ? "is-active" : ""}"
-        data-id="${card.id}"
-      >
-        <span class="tray-chip-id">${card.id}</span>
-        <span class="tray-chip-src">${card.source}</span>
-      </button>
-    `
-    )
+  // Counters
+  currentIndexEl.textContent = currentIndex + 1;
+  totalCountEl.textContent = total;
+  seenCountEl.textContent = seenCount;
+  historyTotalEl.textContent = total;
+
+  if (unseenCount === 0) {
+    unseenStatusEl.textContent = "All cards viewed";
+  } else if (unseenCount === 1) {
+    unseenStatusEl.textContent = "1 unseen card below";
+  } else {
+    unseenStatusEl.textContent = `${unseenCount} unseen cards below`;
+  }
+
+  // Step & Deck Buttons
+  btnPrev.disabled = currentIndex === 0;
+  btnNext.disabled = currentIndex === total - 1;
+  btnShuffle.disabled = unseenCount < 2;
+
+  // Render quick-retrieve buttons for cards already looked at (0..highestSeenIndex)
+  const seenSlice = deck.slice(0, highestSeenIndex + 1);
+  historyButtonsEl.innerHTML = seenSlice
+    .map(function (card, index) {
+      const isActive = index === currentIndex;
+      return `
+        <button
+          type="button"
+          class="history-btn ${isActive ? "is-active" : ""}"
+          data-index="${index}"
+          aria-current="${isActive ? "true" : "false"}"
+          title="${card.id}: ${card.source}"
+        >
+          <span class="history-btn-id">${card.id}</span>
+          <span class="history-btn-src">${card.source}</span>
+        </button>
+      `;
+    })
     .join("");
 }
 
-function showCard(card) {
-  activeCardId = card.id;
-  cardStageEl.innerHTML = renderIndexCard(card);
-  updateUI();
-}
-
-function drawNextCard() {
-  if (deck.length === 0) return;
-  const nextCard = deck.shift();
-  drawnCards.push(nextCard);
-  showCard(nextCard);
-}
-
-function shuffleRemainingDeck() {
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
+/**
+ * Navigate to any valid index in the deck.
+ */
+function goToCard(targetIndex, direction) {
+  if (targetIndex < 0 || targetIndex >= deck.length) return;
+  currentIndex = targetIndex;
+  if (currentIndex > highestSeenIndex) {
+    highestSeenIndex = currentIndex;
   }
-  // Subtle visual feedback on the deck
-  deckStackEl.style.transform = "scale(0.96)";
-  setTimeout(() => {
-    deckStackEl.style.transform = "";
+  renderCard(deck[currentIndex], direction);
+  updateControls();
+}
+
+function goNext(direction) {
+  if (currentIndex < deck.length - 1) {
+    goToCard(currentIndex + 1, direction);
+  }
+}
+
+function goPrev(direction) {
+  if (currentIndex > 0) {
+    goToCard(currentIndex - 1, direction);
+  }
+}
+
+/**
+ * Shuffle only the unseen cards sitting below the furthest viewed card.
+ */
+function shuffleRemaining() {
+  const start = highestSeenIndex + 1;
+  if (start >= deck.length - 1) return;
+
+  for (let i = deck.length - 1; i > start; i--) {
+    const j = start + Math.floor(Math.random() * (i - start + 1));
+    const temp = deck[i];
+    deck[i] = deck[j];
+    deck[j] = temp;
+  }
+
+  deckWrapperEl.style.transform = "scale(0.985)";
+  setTimeout(function () {
+    deckWrapperEl.style.transform = "";
   }, 140);
 }
 
 function resetDeck() {
   deck = [...EVIDENCE_CARDS];
-  drawnCards = [];
-  activeCardId = null;
-  cardStageEl.innerHTML = `
-    <div class="empty-stage-prompt">
-      <p><strong>Deck reset.</strong></p>
-      <p>Click the deck on the left (or press <em>Draw Next Card</em>) to begin auditing the evidence.</p>
-    </div>
-  `;
-  updateUI();
+  currentIndex = 0;
+  highestSeenIndex = 0;
+  renderCard(deck[0], "next");
+  updateControls();
 }
 
-// Event Listeners
-btnDraw.addEventListener("click", drawNextCard);
-deckStackEl.addEventListener("click", drawNextCard);
-deckStackEl.addEventListener("keydown", (e) => {
+// Click on the face-up card advances to the next card (unless highlighting text)
+cardStageEl.addEventListener("click", function () {
+  const selectedText = window.getSelection ? window.getSelection().toString().trim() : "";
+  if (selectedText.length > 0) return;
+  goNext("next");
+});
+
+cardStageEl.addEventListener("keydown", function (e) {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
-    drawNextCard();
+    goNext("instant");
   }
 });
 
-btnShuffle.addEventListener("click", shuffleRemainingDeck);
-btnReset.addEventListener("click", resetDeck);
-
-drawnTrayEl.addEventListener("click", (e) => {
-  const chip = e.target.closest(".tray-chip");
-  if (!chip) return;
-  const found = drawnCards.find((c) => c.id === chip.dataset.id);
-  if (found) showCard(found);
+// Button controls
+btnNext.addEventListener("click", function () {
+  goNext("next");
 });
 
-// Initial render
-updateUI();
+btnPrev.addEventListener("click", function () {
+  goPrev("prev");
+});
+
+btnShuffle.addEventListener("click", shuffleRemaining);
+btnReset.addEventListener("click", resetDeck);
+
+// History jump buttons
+historyButtonsEl.addEventListener("click", function (e) {
+  const btn = e.target.closest(".history-btn");
+  if (!btn) return;
+  const targetIndex = Number(btn.dataset.index);
+  if (Number.isNaN(targetIndex) || targetIndex === currentIndex) return;
+  const direction = targetIndex < currentIndex ? "prev" : "next";
+  goToCard(targetIndex, direction);
+});
+
+// Keyboard Left/Right navigation (instant response)
+document.addEventListener("keydown", function (e) {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowRight") {
+    goNext("instant");
+  } else if (e.key === "ArrowLeft") {
+    goPrev("instant");
+  }
+});
+
+// Initial render: first card immediately face up
+renderCard(deck[0], "instant");
+updateControls();
